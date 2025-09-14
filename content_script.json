@@ -1,0 +1,20 @@
+async function fetchWalletData(addr) {
+  const data = await new Promise((resolve, reject) => {
+    chrome.runtime.sendMessage(
+      { type: 'fetchAccount', address: addr },
+      (response) => {
+        if (chrome.runtime.lastError) {
+          reject(chrome.runtime.lastError.message);
+        } else if (!response || !response.success) {
+          reject(response?.error || "Veri alınamadı");
+        } else {
+          resolve(response.data);
+        }
+      }
+    );
+  });
+  return data;
+}
+
+// Örnek kullanım:
+// const data = await fetchWalletData(selectedWallet.address);

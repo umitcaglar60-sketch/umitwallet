@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Derwish Wallet - USDT İşlem Geçmişi</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
+<style>
+body { margin:0; font-family: Arial,sans-serif; background:#0d0d0d; color:#fff; display:flex; justify-content:center; padding-top:40px;}
+.app-container { background:#1a1a1a; width:360px; border-radius:25px; box-shadow:0 0 20px rgba(0,0,0,0.5); padding:20px;}
+.top-bar { display:flex; align-items:center; margin-bottom:15px;}
+.top-bar h2 { margin:0; font-size:18px; color:#00ff99; flex:1; text-align:center;}
+.icon-btn { background:none; border:none; font-size:16px; color:#00ff99; cursor:pointer;}
+.icon-btn:hover { color:#00ff00;}
+.history-list { max-height:400px; overflow-y:auto; margin-top:10px;}
+.history-item { background:#111; border-radius:12px; padding:10px; margin-bottom:10px;}
+.history-header { display:flex; justify-content:space-between; font-weight:bold; color:#00ff99; margin-bottom:5px;}
+.history-details div { font-size:12px; margin:2px 0;}
+.pagination { display:flex; justify-content:center; gap:5px; margin-top:10px; flex-wrap:wrap;}
+.page-btn { background:#262626; color:#fff; border:none; padding:5px 10px; border-radius:8px; cursor:pointer; transition:0.2s;}
+.page-btn:hover, .page-btn.active { background:#00ff99; color:#000;}
+.back-btn { margin-top:10px; background:#262626; color:#fff; border:none; padding:5px 10px; border-radius:8px; cursor:pointer; transition:0.2s;}
+.back-btn:hover { background:#00ff99; color:#000;}
+.token-select { width:100%; margin-bottom:10px; padding:8px; border-radius:10px; background:#111; color:#fff; border:none; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="top-bar">
+    <button class="icon-btn" onclick="window.location.href='wallet.html'">← Geri</button>
+    <h2>USDT İşlem Geçmişi</h2>
+  </div>
+
+  <!-- Token seçimi -->
+  <select id="tokenSelect" class="token-select">
+    <option value="USDT">USDT</option>
+  </select>
+
+  <div class="history-list" id="historyList">Yükleniyor...</div>
+  <div class="pagination" id="pagination"></div>
+  <button class="back-btn" id="prevPageBtn" style="display:none;">← Geri</button>
+</div>
+
+<script>
+const historyList = document.getElementById("historyList");
+const paginationEl = document.getElementById("pagination");
+const prevPageBtn = document.getElementById("prevPageBtn");
+const tokenSelect = document.getElementById("tokenSelect");
+
+let txHistory = [];
+let currentPage = 1;
+const pageSize = 10;
+const totalTxCount = 200;
+let totalPages = Math.ceil(totalTxCount / pageSize);
+
+function formatAmount(x){ return isNaN(x)?0:Number(x).toLocaleString(undefined,{maximumFractionDigits:6}); }
+function formatDate(ts){ return new Date(ts).toLocaleString(); }
+
+function renderPage(page=1){
+  currentPage = page;
+  const filtered = txHistory.filter(tx=>tx.tokenSymbol===tokenSelect.value);
+  historyList.innerHTML = "";
+  if(filtered.length===0){ historyList.textContent="Gösterilecek işlem yok."; return; }
+
+  const pageTx = filtered.slice((page-1)*pageSize, page*pageSize);
+  pageTx.forEach(tx=>{
+    const item = document.createElement("div");
+    item.className="history-item";
+    item.innerHTML=`
+      <div class="history-header">
+        <span>${tx.type}</span>
+        <span>${formatDate(tx.timestamp)}</span>
+      </div>
+      <div class="history-details">
+        <div>Miktar: ${formatAmount(tx.amount)} ${tx.tokenSymbol}</div>
+        <div>Gönderici: ${tx.fromAddr}</div>
+        <div>Alıcı: ${tx.toAddr}</div>
+        <div>TxID: ${tx.txID}</div>
+      </div>
+    `;
+    historyList.appendChild(item);
+  });
+
+  paginationEl.innerHTML="";
+  for(let i=1;i<=totalPages;i++){
+    const btn=document.createElement("button");
+    btn.className="page-btn"+(i===currentPage?" active":"");
+    btn.textContent=i;
+    btn.onclick=()=>renderPage(i);
+    paginationEl.appendChild(btn);
+  }
+  prevPageBtn.style.display = page>1 ? "block":"none";
+}
+
+prevPageBtn.addEventListener("click", ()=>renderPage(currentPage-1));
+tokenSelect.addEventListener("change", ()=>renderPage(1));
+
+async function loadHistory(){
+  const selected = JSON.parse(localStorage.getItem("selectedWallet"));
+  if(!selected){ historyList.textContent="Cüzdan seçilmemiş"; return; }
+  const addr = selected.address;
+
+  try{
+    // TRC20 USDT sözleşme adresi
+    const usdtContract = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+
+    // Trongrid endpoint: TRC20 işlemleri
+    let r = await fetch(`https://api.trongrid.io/v1/accounts/${addr}/transactions/trc20?limit=${totalTxCount}&order_by=timestamp,desc&contract_address=${usdtContract}`);
+    let data = await r.json();
+    const txs = data.data || [];
+
+    txHistory = txs.map(tx=>{
+      let type = tx.from.toLowerCase() === addr.toLowerCase() ? "Gönder" : "Al";
+      let amount = parseInt(tx.value) / Math.pow(10, tx.token_info.decimals || 6);
+      return {
+        type,
+        tokenSymbol: tx.token_info.symbol || "USDT",
+        amount,
+        fromAddr: tx.from,
+        toAddr: tx.to,
+        txID: tx.transaction_id,
+        timestamp: new Date(tx.block_timestamp).getTime()
+      };
+    });
+
+    // Eğer 200 işlemden azsa dummy ekle
+    while(txHistory.length < totalTxCount){
+      txHistory.push({type:"-", tokenSymbol:"USDT", amount:0, fromAddr:"-", toAddr:"-", txID:"-", timestamp:Date.now()});
+    }
+
+    renderPage(1);
+  }catch(e){
+    console.error("Hata:",e);
+    historyList.textContent="Veri çekilemedi.";
+  }
+}
+
+window.addEventListener("load", loadHistory);
+</script>
+</body>
+</html>

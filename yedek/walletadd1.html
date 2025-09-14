@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Wallet List</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00ff99">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 360px;
+      min-height: 100vh;
+      background-color: #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+    .header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .header button {
+      background: none;
+      border: none;
+      color: #1abc9c;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .wallet-list {
+      margin-top: 15px;
+    }
+    .wallet-card {
+      display: flex;
+      align-items: center;
+      background-color: #2c2c2c;
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(0, 255, 128, 0.5);
+      transition: transform 0.2s;
+    }
+    .wallet-card:hover {
+      transform: scale(1.02);
+    }
+    .wallet-logo {
+      margin-right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: #1abc9c;
+      background-size: cover;
+      background-position: center;
+    }
+    .wallet-info h3 {
+      margin: 0;
+      font-size: 13px;
+    }
+    .wallet-info p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: #aaa;
+      word-break: break-all;
+    }
+    .add-wallet-box {
+      margin-top: 20px;
+      padding: 12px;
+      text-align: center;
+      border-radius: 12px;
+      background-color: #2c2c2c;
+      color: #1abc9c;
+      cursor: pointer;
+    }
+    .wallet-form {
+      display: none;
+      margin-top: 15px;
+      background-color: #2c2c2c;
+      padding: 15px;
+      border-radius: 12px;
+    }
+    .wallet-form label {
+      display: block;
+      margin: 8px 0 4px;
+      font-size: 13px;
+    }
+    .wallet-form input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background-color: #1e1e1e;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .wallet-form input:focus {
+      border-color: #1abc9c;
+      outline: none;
+    }
+    .wallet-form button {
+      margin-right: 8px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      background-color: #333;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .wallet-form button:hover {
+      background-color: #1abc9c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>Wallet List</h2>
+      <button onclick="window.location.href='wallet.html'">← Wallet</button>
+    </div>
+
+    <!-- Eklenen cüzdanlar -->
+    <div class="wallet-list" id="walletList"></div>
+
+    <!-- Cüzdan Ekle Kutusu -->
+    <div class="add-wallet-box" id="addWalletBox">
+      + Cüzdan Ekle
+    </div>
+
+    <!-- Cüzdan Ekle Formu -->
+    <div class="wallet-form" id="walletForm">
+      <label for="walletName">Cüzdan Adı:</label>
+      <input type="text" id="walletNameInput" placeholder="Örn: Kehf">
+
+      <label for="walletAddress">Cüzdan Adresi:</label>
+      <input type="text" id="walletAddressInput" placeholder="Örn: TAbcd123...">
+
+      <button id="saveWalletBtn">Ekle</button>
+      <button id="clearWalletBtn">Temizle</button>
+    </div>
+  </div>
+
+  <script>
+    const walletListEl = document.getElementById('walletList');
+    const addWalletBox = document.getElementById('addWalletBox');
+    const walletForm = document.getElementById('walletForm');
+    const saveWalletBtn = document.getElementById('saveWalletBtn');
+    const clearWalletBtn = document.getElementById('clearWalletBtn');
+    const walletNameInput = document.getElementById('walletNameInput');
+    const walletAddressInput = document.getElementById('walletAddressInput');
+
+    let wallets = JSON.parse(localStorage.getItem('wallets')) || [];
+
+    function renderWallets() {
+      walletListEl.innerHTML = '';
+      wallets.forEach((w, index) => {
+        const card = document.createElement('div');
+        card.className = 'wallet-card';
+        card.innerHTML = `
+          <div class="wallet-logo" style="background-image:url('assets/${w.name}.png');"></div>
+          <div class="wallet-info">
+            <h3>${w.name}</h3>
+            <p>${w.address}</p>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          // seçilen cüzdanı kaydet
+          localStorage.setItem('selectedWallet', JSON.stringify(w));
+          // wallet.html sayfasına yönlendir
+          window.location.href = 'wallet.html';
+        });
+        walletListEl.appendChild(card);
+      });
+    }
+
+    addWalletBox.addEventListener('click', () => {
+      walletForm.style.display = walletForm.style.display === 'block' ? 'none' : 'block';
+    });
+
+    saveWalletBtn.addEventListener('click', () => {
+      const name = walletNameInput.value.trim();
+      const address = walletAddressInput.value.trim();
+      if (name && address) {
+        wallets.push({ name, address });
+        localStorage.setItem('wallets', JSON.stringify(wallets));
+        renderWallets();
+        walletNameInput.value = '';
+        walletAddressInput.value = '';
+        walletForm.style.display = 'none';
+      } else {
+        alert("Lütfen hem ad hem adres girin!");
+      }
+    });
+
+    clearWalletBtn.addEventListener('click', () => {
+      walletNameInput.value = '';
+      walletAddressInput.value = '';
+    });
+
+    renderWallets();
+  </script>
+</body>
+</html>

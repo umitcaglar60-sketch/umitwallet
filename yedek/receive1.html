@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Derwish Wallet - Al</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0d0d0d;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      padding-top: 40px;
+    }
+    .app-container {
+      background: #1a1a1a;
+      width: 360px;
+      min-height: 600px;
+      border-radius: 25px;
+      box-shadow: 0 0 20px rgba(0,255,100,0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 15px;
+      position: relative;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .icon-btn {
+      background: none;
+      border: 0;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      color: white;
+      font-size: 18px;
+      transition: color 0.2s ease;
+    }
+    .icon-btn:hover { color: #00ff99; }
+    .wallet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .wallet-name { font-size: 16px; font-weight: 700; }
+    .form {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      align-items: center;
+    }
+    label { font-size: 12px; color: #cfefd6; }
+    select, input {
+      background: #262626;
+      border-radius: 10px;
+      border: 1px solid #333;
+      padding: 10px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+      max-width: 300px;
+      text-align: center;
+      transition: border 0.2s ease;
+    }
+    select:focus, input:focus { border: 1px solid #00ff99; }
+    button.copy-btn {
+      background: none;
+      border: 1px solid #00ff99;
+      border-radius: 10px;
+      padding: 8px 15px;
+      cursor: pointer;
+      color: #00ff99;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    button.copy-btn:hover { background: #00ff99; color: #0d0d0d; }
+    .qr-code {
+      margin-top: 15px;
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+    }
+    .small { font-size: 12px; color: #aaa; margin-top: 5px; }
+    #copyStatus { margin-top: 5px; color: #00ff99; }
+    #tokenBalance, #totalBalance { color: #00ff99; margin-top: 5px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="top-bar">
+    <button class="icon-btn" id="backBtn">←</button>
+    <button class="icon-btn" id="closeBtn">×</button>
+  </div>
+
+  <div class="wallet-header">
+    <div class="wallet-name" id="walletName">Cüzdan</div>
+    <div class="small" id="networkTag">Ağ: TRC20</div>
+  </div>
+
+  <div class="form">
+    <label>Token Seçimi</label>
+    <select id="tokenSelect">
+      <option value="TRX">TRX</option>
+      <option value="USDT">USDT</option>
+      <option value="BUSD.e">BUSD.e</option>
+      <option value="BTC">BTC</option>
+    </select>
+
+    <label>Cüzdan Adresi</label>
+    <input id="walletAddress" readonly>
+
+    <button class="copy-btn" id="copyBtn">Kopyala</button>
+
+    <div class="qr-code" id="qrcode"></div>
+    <div class="small" id="tokenBalance"></div>
+    <div class="small" id="totalBalance"></div>
+    <div class="small" id="copyStatus"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script>
+const $ = sel => document.querySelector(sel);
+
+// Wallet verisi
+const selectedWallet = JSON.parse(localStorage.getItem('selectedWallet') || 'null');
+
+if(selectedWallet){
+  $('#walletName').textContent = selectedWallet.name || "Cüzdan";
+  $('#walletAddress').value = selectedWallet.address || "";
+}
+
+// Ağ eşlemesi
+const networkMap = { TRX:'TRC20', USDT:'TRC20', 'BUSD.e':'TRC20', BTC:'BTC', ETH:'ERC20' };
+
+// Token fiyatları örnek
+const tokenPrices = { TRX:0.32, USDT:1, 'BUSD.e':1, BTC:30000 };
+
+const tokenBalanceEl = $('#tokenBalance');
+const totalBalanceEl = $('#totalBalance');
+
+// Token bakiyesi güncelle
+function updateBalance(){
+  if(!selectedWallet) return;
+  const token = $('#tokenSelect').value;
+  let balance = 0;
+
+  // TRX ana bakiye
+  if(token === 'TRX'){
+    balance = (selectedWallet.balance || 0) / 1e6;
+  } else {
+    // TRC20 tokenler
+    const tokenData = (selectedWallet.trc20token_balances || []).find(t => {
+      const sym = t.tokenAbbr || '';
+      if(token==='BUSD.e') return sym==='BUSD' || sym==='BUSD.E';
+      return sym.toUpperCase()===token.toUpperCase();
+    });
+    if(tokenData){
+      balance = tokenData.balance / Math.pow(10, tokenData.tokenDecimal || 6);
+    }
+  }
+
+  const usdValue = balance * (tokenPrices[token] || 0);
+  tokenBalanceEl.textContent = `${token} bakiyesi: ${balance} (~$${usdValue.toFixed(2)})`;
+
+  // Ana bakiye toplamı (wallet.html’de hesaplanan)
+  const totalUsd = selectedWallet.balanceUSD || 0;
+  totalBalanceEl.textContent = "Toplam bakiye: $" + totalUsd.toLocaleString(undefined, { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+
+// QR kod oluştur
+function generateQR(){
+  const addr = $('#walletAddress').value;
+  if(!addr) return;
+  const token = $('#tokenSelect').value;
+  const text = `${token}:${addr}`;
+
+  QRCode.toCanvas(text, { width:200 }, (err, canvas) => {
+    const qrDiv = $('#qrcode');
+    qrDiv.innerHTML = '';
+    if(err) { qrDiv.textContent = "QR oluşturulamadı."; return; }
+    qrDiv.appendChild(canvas);
+  });
+}
+
+// İlk yükleme
+generateQR();
+updateBalance();
+
+// Token değişince
+$('#tokenSelect').addEventListener('change', () => {
+  const token = $('#tokenSelect').value;
+  $('#networkTag').textContent = 'Ağ: ' + (networkMap[token]||'TRC20');
+  generateQR();
+  updateBalance();
+});
+
+// Kopyala butonu
+$('#copyBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText($('#walletAddress').value).then(()=>{
+    $('#copyStatus').textContent = "Adres panoya kopyalandı!";
+    setTimeout(()=> $('#copyStatus').textContent='',1500);
+  });
+});
+
+// Üst menü
+$('#backBtn').addEventListener('click', ()=> window.location.href='wallet.html');
+$('#closeBtn').addEventListener('click', ()=> window.location.href='wallet.html');
+</script>
+</body>
+</html>

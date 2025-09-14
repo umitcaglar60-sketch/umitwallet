@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Derwish Wallet - Sat</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0d0d0d;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      padding-top: 40px;
+    }
+    .app-container {
+      background: #1a1a1a;
+      width: 360px;
+      border-radius: 25px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      padding: 20px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .top-bar h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #00ff99;
+      flex: 1;
+      text-align: center;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: #00ff99;
+      cursor: pointer;
+    }
+    .network-select {
+      width: 100%;
+      margin-bottom: 10px;
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .token-list {
+      max-height: 280px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .token-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #111;
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    .token-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .token-left img {
+      width: 25px;
+      height: 25px;
+    }
+    .token-name {
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .token-amount {
+      font-size: 12px;
+      color: #bbb;
+    }
+    .checkbox {
+      transform: scale(1.3);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="window.location.href='wallet.html'">← Geri</button>
+      <h2>Sat</h2>
+    </div>
+
+    <!-- Ağ seçimi -->
+    <select class="network-select">
+      <option>Tüm Ağlar</option>
+      <option>TRC20</option>
+      <option>ERC20</option>
+    </select>
+
+    <h3>Tüm Kriptolar</h3>
+
+    <div class="token-list" id="tokenList"></div>
+  </div>
+
+  <!-- Wallet.js dosyasını buraya dahil ediyoruz -->
+  <script src="wallet.js"></script>
+  <script>
+    const tokenListEl = document.getElementById('tokenList');
+
+    // wallet.js içinden gelecek tokens dizisi
+    // Örn: const tokens = [{symbol:"USDT", balance: 123.45, logo:"assets/usdt.png", price:1.0}, ...];
+
+    function renderTokens() {
+      tokenListEl.innerHTML = "";
+      tokens.forEach(token => {
+        const item = document.createElement("div");
+        item.className = "token-item";
+
+        item.innerHTML = `
+          <div class="token-left">
+            <img src="${token.logo}" alt="${token.symbol}">
+            <div>
+              <div class="token-name">${token.symbol}</div>
+              <div class="token-amount">${token.balance} (${(token.balance * token.price).toFixed(2)} $)</div>
+            </div>
+          </div>
+          <input type="checkbox" class="checkbox">
+        `;
+        tokenListEl.appendChild(item);
+      });
+    }
+
+    renderTokens();
+  </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Derwish Wallet</title>
+  
+  <!-- Tarayıcı sekmesi simgesi -->
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00ff99">
+<style>
+  :root{
+    --bg:#0b0b0c;
+    --muted:#aeb6b1;
+    --green-light:#7ee7c7;
+    --green-dark:#008a5f;
+    --focus-green:#00c389;
+  }
+  html,body{
+    height:100%;
+    margin:0;
+    font-family:Inter, "Helvetica Neue", Arial, sans-serif;
+    background:var(--bg);
+    color:#fff;
+  }
+  /* sayfayı ortalamak için */
+  .container{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    box-sizing:border-box;
+  }
+  /* kart */
+  .card{
+    width:360px;
+    max-width:95%;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:18px;
+    padding:28px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    text-align:center;
+  }
+  /* logo */
+  .logo-glow {
+    width:96px;
+    height:96px;
+    margin:0 auto 20px;
+    filter: drop-shadow(0 0 10px #22c55e) drop-shadow(0 0 20px #22c55e);
+    animation: glowPulse 2s infinite alternate;
+  }
+  @keyframes glowPulse {
+    from { filter: drop-shadow(0 0 10px #22c55e) drop-shadow(0 0 20px #22c55e); }
+    to   { filter: drop-shadow(0 0 20px #22c55e) drop-shadow(0 0 40px #22c55e); }
+  }
+  h1{ font-weight:600; margin:6px 0 2px; font-size:18px; color:#e9fff6; }
+  p.hint{ margin:0 0 16px; color:var(--muted); font-size:13px; }
+  .input{
+    width:100%;
+    box-sizing:border-box;
+    padding:12px 14px;
+    border-radius:10px;
+    border:2px solid transparent;
+    background:#0b0f10;
+    color:#fff;
+    outline:none;
+    font-size:15px;
+    transition: border-color 140ms ease, box-shadow 140ms;
+  }
+  .input:focus{
+    border-color: var(--focus-green);
+    box-shadow: 0 4px 18px rgba(0,195,137,0.12);
+  }
+  .form-row{margin:12px 0 6px}
+  .link-btn{
+    background:transparent;
+    border:none;
+    color:var(--green-light);
+    font-weight:600;
+    padding:10px 16px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+  }
+  .note{ margin-top:12px; font-size:13px; color:var(--muted); }
+  .reset{ margin-top:16px; color:#9ff2da; font-weight:600; background:transparent; border:none; cursor:pointer; }
+  .foot{ margin-top:8px; font-size:12px; color:#7b8a83; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <!-- Logo -->
+      <img src="assets/logo.png" alt="Trust Wallet Logo" class="logo-glow">
+
+      <h1>Şifre gir</h1>
+      <p class="hint">Güvenli ve güvenilir, çok zincirli kripto cüzdanı</p>
+
+      <div class="form-row">
+        <input id="passwordInput" class="input" type="password" placeholder="Şifre" />
+      </div>
+
+      <div class="form-row">
+        <button class="link-btn" onclick="login()">Giriş</button>
+      </div>
+
+      <div class="note">
+        Giriş yapamıyorsanız mevcut cüzdanınızı silebilir ve yeni cüzdan oluşturabilirsiniz.
+      </div>
+
+      <button class="reset" onclick="resetWallets()">Cüzdanı sıfırla</button>
+
+      <div class="foot"> Lotus Glass :Derwish / Müjdat / Esra</div>
+    </div>
+  </div>
+
+<script>
+  const DEMO_PASSWORD = "dsku200520072011";
+
+  function login(){
+    const pw = document.getElementById('passwordInput').value || '';
+    if(pw === DEMO_PASSWORD){
+      window.location.href = "wallet.html";
+    } else {
+      shakeInput();
+      alert('Hatalı şifre!');
+    }
+  }
+  function shakeInput(){
+    const inp = document.getElementById('passwordInput');
+    inp.animate([
+      { transform: 'translateX(0)' },
+      { transform: 'translateX(-8px)' },
+      { transform: 'translateX(8px)' },
+      { transform: 'translateX(0)' }
+    ], { duration: 220, iterations: 1 });
+    inp.focus();
+  }
+  function resetWallets(){
+    if(!confirm('Mevcut kayıtlı cüzdanlar silinecek. Emin misiniz?')) return;
+    localStorage.clear();
+    alert('Cüzdan verileri sıfırlandı.');
+  }
+  document.getElementById('passwordInput').addEventListener('keydown', e=>{
+    if(e.key==="Enter") login();
+  });
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js")
+    .then(() => console.log("Service Worker yüklendi"))
+    .catch(err => console.error("SW hatası:", err));
+}
+</script>
+</body>
+</html>
