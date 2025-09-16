@@ -1,12 +1,12 @@
 async function fetchWalletData(name, address) {
   try {
     // 1) TRX bakiyesi
-    const balanceRes = await fetch(https://apilist.tronscanapi.com/api/account?address=${address});
+    const balanceRes = await fetch(`https://apilist.tronscanapi.com/api/account?address=${address}`);
     const balanceData = await balanceRes.json();
     const trxBalance = (balanceData.balance || 0) / 1e6; 
 
     // 2) Token bakiyeleri
-    const tokensRes = await fetch(https://apilist.tronscanapi.com/api/account/tokens?address=${address});
+    const tokensRes = await fetch(`https://apilist.tronscanapi.com/api/account/tokens?address=${address}`);
     const tokensData = await tokensRes.json();
 
     return {

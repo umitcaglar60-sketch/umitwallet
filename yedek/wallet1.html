@@ -545,7 +545,7 @@ document.getElementById("sendBtn").addEventListener("click", () => {
     // 2) Hesap bilgilerini çek
     const addr = selected.address;
     try {
-      const r = await fetch(https://apilist.tronscanapi.com/api/account?address=${addr});
+      const r = await fetch(`https://apilist.tronscanapi.com/api/account?address=${addr}`);
       const data = await r.json();
 
       // 3) Üstteki toplam USD değeri (USDT bazlı gösterilecek)

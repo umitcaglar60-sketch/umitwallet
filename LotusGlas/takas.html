@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Derwish Wallet - Takas</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00ff99">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0d0d0d;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      padding-top: 40px;
+    }
+    .app-container {
+      background: #1a1a1a;
+      width: 360px;
+      border-radius: 25px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      padding: 20px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .top-bar h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #00ff99;
+      flex: 1;
+      text-align: center;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: #00ff99;
+      cursor: pointer;
+    }
+    .token-field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #111;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 15px;
+      transition: all 0.3s;
+    }
+    .token-select {
+      background: #111;
+      color: #fff;
+      border: none;
+      font-size: 14px;
+      padding: 5px;
+      appearance: none;
+      outline: none;
+      cursor: pointer;
+    }
+    .token-select option {
+      background: #1a1a1a;
+      color: #fff;
+      padding: 5px;
+    }
+    .amount-input {
+      background: #111;
+      border: 1px solid rgba(0,255,153,0.3);
+      border-radius: 10px;
+      padding: 8px;
+      width: 100px;
+      color: #fff;
+      font-size: 14px;
+      text-align: right;
+      outline: none;
+      transition: border 0.3s;
+    }
+    .amount-input.active {
+      border-color: #00ff99;
+    }
+    .swap-icon {
+      text-align: center;
+      margin: -10px 0 10px;
+      font-size: 20px;
+      color: #00ff99;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .swap-icon:hover {
+      transform: rotate(180deg);
+    }
+    .result-box {
+      background: #111;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .result-box img {
+      vertical-align: middle;
+      width: 20px;
+      margin-right: 5px;
+    }
+    .result-box span {
+      font-weight: bold;
+      color: #00ff99;
+    }
+    /* Onay butonu */
+    .confirm-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: none;
+      border: 1px solid #00ff99;
+      border-radius: 12px;
+      color: #00ff99;
+      padding: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .confirm-btn:hover, .confirm-btn:active {
+      background: #00ff99;
+      color: #000;
+    }
+    /* Popup */
+    .popup {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+    }
+    .popup-content {
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,255,153,0.3);
+      width: 80%;
+      max-width: 300px;
+    }
+    .popup-content h3 {
+      color: #00ff99;
+      margin-bottom: 10px;
+    }
+    .popup-content button {
+      background: none;
+      border: 1px solid #00ff99;
+      border-radius: 8px;
+      color: #00ff99;
+      padding: 8px 12px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.3s;
+    }
+    .popup-content button:hover {
+      background: #00ff99;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="window.location.href='wallet.html'">← Geri</button>
+      <h2>Takas</h2>
+    </div>
+
+    <!-- Token A -->
+    <div class="token-field" id="fieldA">
+      <select id="tokenA" class="token-select">
+        <option value="USDT" data-logo="assets/usdt.png">USDT</option>
+        <option value="TRX" data-logo="assets/trx.png">TRX</option>
+        <option value="BUSD.E" data-logo="assets/busd.e.png">BUSD.E</option>
+        <option value="BTC" data-logo="assets/btc.png">BTC</option>
+        <option value="DOGE" data-logo="assets/doge.png">DOGE</option>
+      </select>
+      <input type="number" id="amountA" class="amount-input" placeholder="0.00">
+    </div>
+
+    <div class="swap-icon" id="swapBtn">⇅</div>
+
+    <!-- Token B -->
+    <div class="token-field" id="fieldB">
+      <select id="tokenB" class="token-select">
+        <option value="USDT" data-logo="assets/usdt.png">USDT</option>
+        <option value="TRX" data-logo="assets/trx.png">TRX</option>
+        <option value="BUSD.E" data-logo="assets/busd.e.png">BUSD.E</option>
+        <option value="BTC" data-logo="assets/btc.png">BTC</option>
+        <option value="DOGE" data-logo="assets/doge.png">DOGE</option>
+      </select>
+      <input type="number" id="amountB" class="amount-input" placeholder="0.00" readonly>
+    </div>
+
+    <!-- Sonuç kutusu -->
+    <div class="result-box" id="resultBox">
+      <img id="resLogo" src="assets/usdt.png" alt="logo">
+      <span id="resToken">USDT</span> = <span id="resAmount">0.00</span>
+    </div>
+
+    <!-- Onay Butonu -->
+    <button class="confirm-btn" id="confirmBtn">Takas Onayla</button>
+  </div>
+
+  <!-- Popup -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h3>Takas İşlemi Onaylandı</h3>
+      <p>İşleminiz başarıyla gerçekleştirildi.</p>
+      <button onclick="window.location.href='wallet.html'">Tamam</button>
+    </div>
+  </div>
+
+  <script>
+    const tokenASelect = document.getElementById('tokenA');
+    const tokenBSelect = document.getElementById('tokenB');
+    const amountAInput = document.getElementById('amountA');
+    const amountBInput = document.getElementById('amountB');
+    const resLogo = document.getElementById('resLogo');
+    const resToken = document.getElementById('resToken');
+    const resAmount = document.getElementById('resAmount');
+    const swapBtn = document.getElementById('swapBtn');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const popup = document.getElementById('popup');
+
+    const prices = {
+      "TRX": 0.34,
+      "USDT": 1.0,
+      "BUSD.E": 1.0,
+      "BTC": 115212.97,
+      "DOGE": 0.26
+    };
+
+    function updateExchange() {
+      const tokenA = tokenASelect.value;
+      const tokenB = tokenBSelect.value;
+      const amountA = parseFloat(amountAInput.value);
+
+      const rate = prices[tokenA] / prices[tokenB];
+      let amountB = 0;
+      if(!isNaN(amountA) && amountA > 0){
+        amountB = amountA * rate;
+        amountBInput.value = amountB.toFixed(6);
+      } else {
+        amountBInput.value = '';
+      }
+
+      resLogo.src = tokenBSelect.selectedOptions[0].dataset.logo;
+      resToken.textContent = tokenB;
+      resAmount.textContent = amountB.toFixed(6);
+    }
+
+    amountAInput.addEventListener('input', function(){
+      this.classList.toggle('active', this.value.length>0);
+      updateExchange();
+    });
+
+    tokenASelect.addEventListener('change', updateExchange);
+    tokenBSelect.addEventListener('change', updateExchange);
+
+    swapBtn.addEventListener('click', function(){
+      const tempToken = tokenASelect.value;
+      tokenASelect.value = tokenBSelect.value;
+      tokenBSelect.value = tempToken;
+
+      const tempAmount = amountAInput.value;
+      amountAInput.value = amountBInput.value;
+      amountBInput.value = tempAmount;
+
+      amountAInput.classList.toggle('active', amountAInput.value.length>0);
+      amountBInput.classList.toggle('active', amountBInput.value.length>0);
+
+      updateExchange();
+    });
+
+    confirmBtn.addEventListener('click', () => {
+      popup.style.display = "flex";
+    });
+
+    updateExchange();
+  </script>
+</body>
+</html>

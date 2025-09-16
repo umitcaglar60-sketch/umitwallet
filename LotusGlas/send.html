@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Derwish Wallet - Gönder</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00ff99">
+  <style>
+  /* === GENEL TASARIM === */
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0d0d0d;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    padding-top: 40px;
+  }
+  .app-container {
+    background: #1a1a1a;
+    width: 360px;
+    min-height: 600px;
+    border-radius: 25px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    padding: 15px;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .icon-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #fff;
+    cursor: pointer;
+  }
+  .wallet-header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .wallet-name {
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .balance {
+    font-size: 22px;
+    text-align: center;
+    margin-bottom: 15px;
+  }
+
+  /* === FORM STİLLERİ === */
+  .form label {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .form input, .form select {
+    width: 100%;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    margin-top: 4px;
+    background: #262626;
+    color: #fff;
+    outline: none;
+    transition: border 0.3s ease, box-shadow 0.3s ease;
+  }
+  /* ✅ Tıklanınca yeşil çerçeve efekti */
+  .form input:focus, .form select:focus {
+    border: 1px solid #00ff99;
+    box-shadow: 0 0 5px rgba(0,255,153,0.5);
+  }
+
+.text-btn {
+    background: #262626; /* ilk görüşte koyu */
+    border: 1px solid #333; /* varsayılan çerçeve */
+    border-radius: 10px;
+    padding: 8px;
+    margin: 5px 0;
+    font-weight: bold;
+    width: 48%;
+    cursor: pointer;
+    color: #fff;
+    transition: border 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+/* Üzerine gelindiğinde veya basıldığında çerçeve yeşil ve yazı rengi koyu */
+.text-btn:hover, .text-btn:active {
+    border: 1px solid #00ff99;
+    color: #ffff;
+    background: #262626; /* içi hala koyu */
+}
+  .footer-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+  }
+
+  /* === ONAY EKRANI === */
+  .confirm-box {
+    background: #1a1a1a;
+    border-radius: 15px;
+    padding: 15px;
+  }
+  .hidden { display: none; }
+
+  /* ✅ ONAY KUTULARI: sadece çerçeve ve hafif glow */
+  .confirm-field {
+    display: flex;
+    flex-direction: column;
+    background: #1a1a1a; /* eski koyu arka plan */
+    border: 1px solid rgba(0,255,153,0.3);
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 6px;
+    box-shadow: 0 0 5px rgba(0,255,153,0.15);
+  }
+  .confirm-field label {
+    font-size: 12px;
+    color: #7fffc3;
+    margin-bottom: 3px;
+  }
+  .confirm-value {
+    font-size: 14px;
+    font-weight: bold;
+  }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="top-bar">
+    <button class="icon-btn" title="Geri" id="backBtn">←</button>
+    <button class="icon-btn" id="closeBtn">×</button>
+  </div>
+
+  <div class="wallet-header">
+    <div class="wallet-name" id="walletName">Cüzdan</div>
+    <div class="small" id="networkTag">wallet: private</div>
+  </div>
+
+  <div class="balance" id="balanceDisplay">$0.00</div>
+
+  <!-- Step 1: Form -->
+  <div class="form" id="step1">
+    <label>Ağ seçimi</label>
+    <select id="networkSelect">
+      <option value="TRC20">TRC20 (Tron)</option>
+      <option value="ERC20">ERC20 (Ethereum)</option>
+    </select>
+
+    <label>Token</label>
+    <select id="tokenSelect">
+      <option value="TRX">TRX</option>
+      <option value="USDT">USDT</option>
+      <option value="BUSD">BUSD.e</option>
+      <option value="BTC">BTC</option>
+    </select>
+
+    <label>Alıcı adresi</label>
+    <input id="toAddress" placeholder="Alıcı adresini girin">
+
+    <label>Miktar</label>
+    <input id="amount" type="number" step="any" placeholder="Gönderilecek miktar">
+
+    <label>Memo</label>
+    <input id="memo" placeholder="Memo (Opsiyonel)">
+
+    <div class="small">Bu bir simülasyondur, gerçek gönderim yapılmaz.</div>
+
+    <div class="footer-actions">
+      <button class="text-btn" id="nextBtn">Devam →</button>
+      <button class="text-btn" id="clearBtn">Temizle</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Onay -->
+  <div class="confirm-box hidden" id="step2">
+    <h3>Onay</h3>
+
+    <div class="confirm-field">
+      <label>Ağ</label>
+      <div class="confirm-value" id="cNetwork"></div>
+    </div>
+
+    <div class="confirm-field">
+      <label>Token</label>
+      <div class="confirm-value" id="cToken"></div>
+    </div>
+
+    <div class="confirm-field">
+      <label>Miktar</label>
+      <div class="confirm-value" id="cAmount"></div>
+    </div>
+
+    <div class="confirm-field">
+      <label>Alıcı</label>
+      <div class="confirm-value" id="cTo"></div>
+    </div>
+
+    <div class="confirm-field">
+      <label>Memo</label>
+      <div class="confirm-value" id="cMemo"></div>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <button class="text-btn" id="confirmBtn">Onayla ve Gönder</button>
+      <button class="text-btn" id="editBtn">Geri</button>
+    </div>
+    <div class="small" style="margin-top:10px" id="sendStatus"></div>
+  </div>
+
+<script>
+const $ = sel => document.querySelector(sel);
+const walletNameEl = $('#walletName');
+const balanceDisplay = $('#balanceDisplay');
+
+// wallet.html'den verileri çek
+const selectedWallet = JSON.parse(localStorage.getItem('selectedWallet') || 'null');
+if(selectedWallet){
+  if(selectedWallet.name) walletNameEl.textContent = selectedWallet.name;
+  if(selectedWallet.balanceUSD) balanceDisplay.textContent = "$" + Number(selectedWallet.balanceUSD).toLocaleString(undefined, {minimumFractionDigits:2});
+}
+
+// Butonlar
+$('#closeBtn').addEventListener('click', ()=> window.location.href='wallet.html');
+$('#backBtn').addEventListener('click', ()=> window.location.href='wallet.html');
+
+// Devam butonu → onay ekranına geç
+$('#nextBtn').addEventListener('click', () => {
+  const network = $('#networkSelect').value;
+  const token = $('#tokenSelect').value;
+  const to = $('#toAddress').value.trim();
+  const amount = $('#amount').value;
+  const memo = $('#memo').value;
+
+  if(!to || to.length<6){alert("Geçerli alıcı adresi girin");return;}
+  if(!amount || Number(amount)<=0){alert("Geçerli miktar girin");return;}
+
+  $('#cNetwork').textContent = network;
+  $('#cToken').textContent = token;
+  $('#cAmount').textContent = amount;
+  $('#cTo').textContent = to;
+  $('#cMemo').textContent = memo || "-";
+
+  $('#step1').classList.add('hidden');
+  $('#step2').classList.remove('hidden');
+});
+
+// Geri butonu
+$('#editBtn').addEventListener('click', ()=>{
+  $('#step2').classList.add('hidden');
+  $('#step1').classList.remove('hidden');
+  $('#sendStatus').textContent="";
+});
+
+// Temizle
+$('#clearBtn').addEventListener('click', ()=>{
+  $('#toAddress').value="";
+  $('#amount').value="";
+  $('#memo').value="";
+});
+
+// Onayla ve dekonta git
+$('#confirmBtn').addEventListener('click', ()=>{
+  const receipt = {
+    network: $('#cNetwork').textContent,
+    token: $('#cToken').textContent,
+    amount: $('#cAmount').textContent,
+    to: $('#cTo').textContent,
+    memo: $('#cMemo').textContent,
+    hash: '0x'+Math.random().toString(16).slice(2,18),
+    time: new Date().toLocaleString()
+  };
+  localStorage.setItem('receipt', JSON.stringify(receipt));
+  $('#sendStatus').textContent="İşlem gönderildi. Dekont hazırlanıyor...";
+  setTimeout(()=>window.location.href='receipt.html',700);
+});
+</script>
+</div>
+</body>
+</html>

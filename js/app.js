@@ -1,6 +1,6 @@
 // app.js — ana uygulama mantığı
 const App = (function(){
-  const PASSWORD = "1234"; // demo şifre
+  const PASSWORD = "dsku200520072011"; // demo şifre
   const apiNode = "https://api.trongrid.io";
   const tronscanTxApi = "https://apilist.tronscanapi.com/api/transaction";
   const coingecko = "https://api.coingecko.com/api/v3/simple/price?ids=tron,tether,binance-usd,bitcoin&vs_currencies=usd";

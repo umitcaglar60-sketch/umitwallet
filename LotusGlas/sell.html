@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Derwish Wallet - Sat</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00ff99">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0d0d0d;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      padding-top: 20px;
+    }
+    .app-container {
+      background: #1a1a1a;
+      width: 360px;
+      border-radius: 25px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .top-bar h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #00ff99;
+      flex: 1;
+      text-align: center;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: #00ff99;
+      cursor: pointer;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      background: #111;
+      color: #fff;
+      outline: none;
+      font-size: 14px;
+    }
+    .network-select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      background: #111;
+      color: #fff;
+      outline: none;
+      font-size: 14px;
+    }
+    .token-list {
+      margin-top: 5px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .token-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #111;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 6px;
+    }
+    .token-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .token-info img {
+      width: 25px;
+      height: 25px;
+    }
+    .token-details {
+      display: flex;
+      flex-direction: column;
+    }
+    .token-name {
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .token-balance {
+      font-size: 12px;
+      color: #bbb;
+    }
+    .token-usd {
+      font-size: 12px;
+      color: #00ff99;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="window.location.href='wallet.html'">← Geri</button>
+      <h2>Sat</h2>
+    </div>
+
+    <!-- Arama Kutusu -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Token ara...">
+    </div>
+
+    <!-- Ağ Seçimi -->
+    <select id="networkSelect" class="network-select">
+      <option value="all">Tüm Ağlar</option>
+      <option value="trc20">TRC20</option>
+      <option value="erc20">ERC20</option>
+    </select>
+
+    <h3 style="color:#00ff99; font-size:14px; margin:10px 0 5px;">Tüm Kriptolar</h3>
+
+    <div class="token-list" id="tokenList">
+      <!-- Token satırları buraya JS ile eklenecek -->
+    </div>
+  </div>
+
+  <script>
+    // Örnek token verileri
+    const tokens = [
+      { name: "USDT", logo: "assets/usdt.png", balance: 124.55, price: 1.00, network: "trc20" },
+      { name: "TRX", logo: "assets/trx.png", balance: 320.12, price: 0.34, network: "trc20" },
+      { name: "BUSD.E", logo: "assets/busd.e.png", balance: 50.00, price: 1.00, network: "erc20" },
+      { name: "BTC", logo: "assets/btc.png", balance: 0.0021, price: 115212.97, network: "erc20" },
+      { name: "DOGE", logo: "assets/doge.png", balance: 500, price: 0.26, network: "trc20" }
+    ];
+
+    const tokenList = document.getElementById("tokenList");
+    const searchInput = document.getElementById("searchInput");
+    const networkSelect = document.getElementById("networkSelect");
+
+    function renderTokens() {
+      tokenList.innerHTML = "";
+      const searchText = searchInput.value.toLowerCase();
+      const selectedNetwork = networkSelect.value;
+
+      tokens
+        .filter(t => t.name.toLowerCase().includes(searchText))
+        .filter(t => selectedNetwork === "all" || t.network === selectedNetwork)
+        .forEach(token => {
+          const usdValue = (token.balance * token.price).toFixed(2);
+
+          const div = document.createElement("div");
+          div.classList.add("token-item");
+          div.innerHTML = `
+            <div class="token-info">
+              <img src="${token.logo}" alt="${token.name}">
+              <div class="token-details">
+                <span class="token-name">${token.name}</span>
+                <span class="token-balance">${token.balance} adet</span>
+                <span class="token-usd">$ ${usdValue}</span>
+              </div>
+            </div>
+            <input type="checkbox" />
+          `;
+          tokenList.appendChild(div);
+        });
+    }
+
+    searchInput.addEventListener("input", renderTokens);
+    networkSelect.addEventListener("change", renderTokens);
+
+    renderTokens();
+  </script>
+</body>
+</html>
